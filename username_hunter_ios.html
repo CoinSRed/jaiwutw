@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131b">
+<title>USERNAME HUNTER</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0f16;--panel:#151a25;--line:#293244;--muted:#9aa6bb;--accent:#8b7cff;--green:#46d6a0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#17152b 0%,var(--bg) 42%);color:#f4f6fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:22px 15px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:auto}.brand{display:flex;align-items:center;gap:12px;margin:8px 0 20px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#8b7cff,#43d6b0);display:grid;place-items:center;font-size:24px;font-weight:900;color:#0c0f16}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 14px}.card{background:rgba(21,26,37,.94);border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 10px 35px #0003}
+label{display:block;color:#cbd3e2;font-size:13px;margin-bottom:8px}input,select{width:100%;background:#0e131d;border:1px solid var(--line);border-radius:12px;color:#fff;padding:13px;font-size:16px;outline:none}input:focus,select:focus{border-color:var(--accent)}
+.row{display:flex;gap:10px;align-items:end}.row>div{flex:1;min-width:0}
+button,.linkbtn{border:0;border-radius:12px;padding:13px 15px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;text-align:center;display:inline-block}
+.primary{background:var(--accent);color:white}.secondary{background:#252d3d;color:#eef1fa}.green{background:#174c3d;color:#8cf0c7}.danger{background:#492b35;color:#ffb7c4}
+.full{width:100%;margin-top:12px}.stats{display:flex;gap:9px}.stat{flex:1;background:#0e131d;border:1px solid var(--line);padding:12px;border-radius:13px;text-align:center}.num{font-size:22px;font-weight:800}.small{font-size:12px;color:var(--muted);margin-top:4px}
+.list{display:grid;gap:8px;margin-top:12px}.item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0e131d;border:1px solid var(--line);padding:10px 11px;border-radius:12px;direction:ltr}.handle{font-weight:750;letter-spacing:.4px}.actions{display:flex;gap:6px}.actions button{padding:8px 10px;font-size:12px}
+.note{color:var(--muted);font-size:12px;line-height:1.7}.pill{display:inline-block;background:#252d3d;color:#c9c3ff;border-radius:99px;padding:5px 9px;font-size:11px}
+.empty{text-align:center;color:var(--muted);padding:18px 8px}.toast{min-height:20px;color:var(--green);font-size:13px;margin-top:8px}
+@media(max-width:430px){.row{align-items:stretch;flex-direction:column}.row button{width:100%}.stats{gap:6px}.stat{padding:9px}.num{font-size:19px}}
+</style>
+</head>
+<body>
+<main>
+<header class="brand"><div class="logo">H</div><div><h1>USERNAME HUNTER</h1><div class="sub">مولّد يوزرات رباعية • iPhone Edition</div></div></header>
+
+<section class="card">
+  <h2>⚡ توليد اليوزرات</h2>
+  <div class="row">
+    <div><label for="amount">عدد الاقتراحات</label><select id="amount"><option>10</option><option selected>25</option><option>50</option><option>100</option><option>250</option></select></div>
+    <div><label for="kind">نمط الأحرف</label><select id="kind"><option value="mix">حروف + أرقام</option><option value="letters">حروف فقط</option><option value="digits">أرقام فقط</option><option value="underscore">مع شرطة سفلية</option></select></div>
+  </div>
+  <button class="primary full" id="generate">توليد يوزرات رباعية</button>
+  <div class="note" style="margin-top:10px">الأداة تولّد اقتراحات من 4 خانات. لا تتحقق تلقائياً من توفرها لدى TikTok.</div>
+</section>
+
+<section class="card">
+  <h2>📄 استيراد قائمة TXT</h2>
+  <label for="file">اختر ملفاً نصياً، كل يوزر في سطر</label>
+  <input id="file" type="file" accept=".txt,text/plain">
+  <div class="note" style="margin-top:8px">سيتم فحص التنسيق محلياً داخل جهازك فقط.</div>
+</section>
+
+<section class="card">
+  <h2>📊 النتائج</h2>
+  <div class="stats">
+    <div class="stat"><div class="num" id="total">0</div><div class="small">الإجمالي</div></div>
+    <div class="stat"><div class="num" id="valid">0</div><div class="small">تنسيق صحيح</div></div>
+    <div class="stat"><div class="num" id="invalid">0</div><div class="small">غير صالح</div></div>
+  </div>
+  <div class="row" style="margin-top:13px">
+    <button class="secondary" id="export">تصدير TXT</button>
+    <button class="secondary" id="copyAll">نسخ الكل</button>
+    <button class="danger" id="clear">مسح</button>
+  </div>
+  <div id="list" class="list"><div class="empty">ما فيه نتائج حالياً. ابدأ بالتوليد أو استورد ملف TXT.</div></div>
+  <div id="toast" class="toast" role="status"></div>
+</section>
+
+<section class="card">
+  <h2>🔎 فحص يدوي</h2>
+  <label for="manual">اكتب يوزر من 4 خانات</label>
+  <input id="manual" maxlength="24" placeholder="مثال: ab_7" dir="ltr" autocapitalize="off" autocomplete="off">
+  <button class="green full" id="check">فحص التنسيق وفتح صفحة TikTok</button>
+  <div class="note" style="margin-top:8px">فتح صفحة الملف الشخصي لا يؤكد وحده أن الاسم متاح؛ تحقق من داخل TikTok قبل اعتماده.</div>
+</section>
+<p class="note" style="text-align:center">USERNAME HUNTER V1.0 • يعمل محلياً دون تسجيل دخول أو إرسال قائمتك إلى أي خادم.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let names=[];
+const validName=s=>/^[a-zA-Z0-9_]{4}$/.test(s);
+function notify(t){$('toast').textContent=t;setTimeout(()=>{$('toast').textContent=''},2600)}
+function addMany(lines){const seen=new Set(names.map(x=>x.toLowerCase()));for(const raw of lines){const s=raw.trim().replace(/^@/,'');if(s&&!seen.has(s.toLowerCase())){names.push(s);seen.add(s.toLowerCase())}}render()}
+function render(){
+ const good=names.filter(validName),bad=names.filter(x=>!validName(x));
+ $('total').textContent=names.length;$('valid').textContent=good.length;$('invalid').textContent=bad.length;
+ const list=$('list');list.innerHTML='';
+ if(!names.length){list.innerHTML='<div class="empty">ما فيه نتائج حالياً.</div>';return}
+ names.forEach((n,i)=>{
+  const ok=validName(n),el=document.createElement('div');el.className='item';
+  const left=document.createElement('div');left.innerHTML='<div class="handle"></div><div class="small"></div>';left.querySelector('.handle').textContent='@'+n;left.querySelector('.small').textContent=ok?'تنسيق رباعي صحيح':'تنسيق غير مطابق';
+  const acts=document.createElement('div');acts.className='actions';
+  const cp=document.createElement('button');cp.className='secondary';cp.textContent='نسخ';cp.onclick=()=>navigator.clipboard?.writeText(n).then(()=>notify('تم نسخ @'+n)).catch(()=>notify('تعذر النسخ في هذا المتصفح'));
+  const open=document.createElement('button');open.className='secondary';open.textContent='فتح';open.disabled=!ok;open.onclick=()=>window.open('https://www.tiktok.com/@'+encodeURIComponent(n),'_blank','noopener');
+  acts.append(cp,open);el.append(left,acts);list.append(el);
+ });
+}
+$('generate').onclick=()=>{
+ const chars='abcdefghijklmnopqrstuvwxyz',digits='0123456789',kind=$('kind').value;let pool=kind==='letters'?chars:kind==='digits'?digits:chars+digits;
+ const amount=+$('amount').value,arr=[];
+ while(arr.length<amount){let s='';for(let i=0;i<4;i++)s+=pool[Math.floor(Math.random()*pool.length)];
+ if(kind==='underscore'){const pos=1+Math.floor(Math.random()*2);s=s.slice(0,pos)+'_'+s.slice(pos+1)}
+ arr.push(s)}
+ addMany(arr);notify('تمت إضافة الاقتراحات');
+};
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{addMany((await f.text()).split(/\r?\n/));notify('تم استيراد الملف')}catch{notify('تعذر قراءة الملف')}e.target.value=''});
+$('export').onclick=()=>{if(!names.length)return notify('لا توجد نتائج للتصدير');const blob=new Blob([names.join('\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='username-hunter-results.txt';a.click();URL.revokeObjectURL(url)};
+$('copyAll').onclick=()=>{if(!names.length)return notify('لا توجد نتائج');navigator.clipboard?.writeText(names.join('\n')).then(()=>notify('تم نسخ القائمة')).catch(()=>notify('تعذر النسخ'))};
+$('clear').onclick=()=>{names=[];render();notify('تم مسح النتائج')};
+$('check').onclick=()=>{const n=$('manual').value.trim().replace(/^@/,'');if(!validName(n)){notify('التنسيق غير صحيح: استخدم 4 أحرف/أرقام أو _');return}window.open('https://www.tiktok.com/@'+encodeURIComponent(n),'_blank','noopener');notify('تم فتح صفحة اليوزر للفحص اليدوي')};
+render();
+</script>
+</body>
+</html>
