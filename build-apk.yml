@@ -1,0 +1,67 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Locate HTML source
+        id: src
+        run: |
+          f=$(find . -type f -name 'username_hunter_ios.html' -not -path './node_modules/*' | head -n 1)
+          if [ -z "$f" ]; then
+            echo "::error::username_hunter_ios.html not found in the repository"
+            exit 1
+          fi
+          echo "Found: $f"
+          echo "path=$f" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare Capacitor project
+        run: |
+          mkdir -p capacitor_build/www
+          cp "${{ steps.src.outputs.path }}" capacitor_build/www/index.html
+          cd capacitor_build
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap init "Username Hunter" com.usernamehunter.app --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Build debug APK
+        working-directory: capacitor_build/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Verify APK exists
+        run: ls -lh capacitor_build/android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: capacitor_build/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
